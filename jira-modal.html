@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jira Board with Modal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen p-6">
+
+<header class="mb-6 flex justify-between items-center">
+  <div>
+    <h1 class="text-2xl font-bold">Jira Board</h1>
+    <p class="text-slate-500">Sprint 01</p>
+  </div>
+  <button onclick="openModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+    + Add Task
+  </button>
+</header>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="board">
+  <div class="bg-slate-200 rounded-xl p-4" data-column="Backlog">
+    <h2 class="font-semibold mb-3">📥 Backlog</h2>
+    <div class="space-y-3" id="Backlog"></div>
+  </div>
+
+  <div class="bg-blue-100 rounded-xl p-4" data-column="In Progress">
+    <h2 class="font-semibold mb-3">🚧 In Progress</h2>
+    <div class="space-y-3" id="In Progress"></div>
+  </div>
+
+  <div class="bg-yellow-100 rounded-xl p-4" data-column="Review">
+    <h2 class="font-semibold mb-3">🔍 Review</h2>
+    <div class="space-y-3" id="Review"></div>
+  </div>
+
+  <div class="bg-green-100 rounded-xl p-4" data-column="Done">
+    <h2 class="font-semibold mb-3">✅ Done</h2>
+    <div class="space-y-3" id="Done"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center">
+  <div class="bg-white rounded-xl p-6 w-full max-w-md">
+    <h3 id="modalTitle" class="text-lg font-bold mb-4">Add Task</h3>
+
+    <form id="taskForm" class="space-y-4">
+      <input type="hidden" id="taskId" />
+
+      <div>
+        <label class="text-sm">Title</label>
+        <input id="title" class="w-full border rounded p-2" required />
+      </div>
+
+      <div>
+        <label class="text-sm">Code</label>
+        <input id="code" class="w-full border rounded p-2" />
+      </div>
+
+      <div>
+        <label class="text-sm">Column</label>
+        <select id="column" class="w-full border rounded p-2">
+          <option>Backlog</option>
+          <option>In Progress</option>
+          <option>Review</option>
+          <option>Done</option>
+        </select>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-4">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded">Cancel</button>
+        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let editingTask = null;
+
+function openModal(task = null) {
+  document.getElementById("modal").classList.remove("hidden");
+  document.getElementById("modal").classList.add("flex");
+
+  if (task) {
+    document.getElementById("modalTitle").innerText = "Edit Task";
+    document.getElementById("title").value = task.dataset.title;
+    document.getElementById("code").value = task.dataset.code;
+    document.getElementById("column").value = task.dataset.column;
+    editingTask = task;
+  } else {
+    document.getElementById("modalTitle").innerText = "Add Task";
+    document.getElementById("taskForm").reset();
+    editingTask = null;
+  }
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.add("hidden");
+}
+
+document.getElementById("taskForm").addEventListener("submit", e => {
+  e.preventDefault();
+
+  const title = titleInput = document.getElementById("title").value;
+  const code = document.getElementById("code").value;
+  const column = document.getElementById("column").value;
+
+  if (editingTask) {
+    editingTask.querySelector("p").innerText = title;
+    editingTask.querySelector("span").innerText = code;
+    editingTask.dataset.title = title;
+    editingTask.dataset.code = code;
+    editingTask.dataset.column = column;
+
+    document.getElementById(column).appendChild(editingTask);
+  } else {
+    const task = document.createElement("div");
+    task.className = "bg-white p-3 rounded-lg shadow cursor-pointer hover:bg-slate-50";
+    task.dataset.title = title;
+    task.dataset.code = code;
+    task.dataset.column = column;
+    task.onclick = () => openModal(task);
+
+    task.innerHTML = `
+      <p class="font-medium">${title}</p>
+      <span class="text-xs text-slate-500">${code}</span>
+    `;
+
+    document.getElementById(column).appendChild(task);
+  }
+
+  closeModal();
+});
+</script>
+
+</body>
+</html>

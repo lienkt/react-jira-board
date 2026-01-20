@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+#root {
+  padding: 10px;
+  /* height: 100vh; */
+  /* overflow-y: hidden; */
+}
